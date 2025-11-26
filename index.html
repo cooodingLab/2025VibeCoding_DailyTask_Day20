@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Banana Store - 程式碼架構流程圖</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Roboto:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --neon-color: #00f3ff;
+            --event-color: #ffd700;
+            --dom-color: #bd00ff;
+            --bg-color: #0a0a0a;
+            --card-bg: #1a1a1a;
+            --text-main: #ffffff;
+            --text-sub: #888888;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            font-family: 'Roboto', sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin: 0;
+            padding: 20px;
+            height: 100vh;
+            box-sizing: border-box;
+        }
+
+        h1 {
+            font-family: 'Orbitron', sans-serif;
+            color: var(--neon-color);
+            text-shadow: 0 0 10px rgba(0, 243, 255, 0.5);
+            letter-spacing: 2px;
+            margin-bottom: 20px;
+        }
+
+        .legend {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 20px;
+            font-size: 0.9rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+
+        .svg-container {
+            width: 100%;
+            max-width: 1200px;
+            background: var(--card-bg);
+            border: 1px solid #333;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            overflow: auto; /* For mobile scroll */
+        }
+
+        svg {
+            width: 100%;
+            height: auto;
+            min-width: 800px; /* Ensure readability on small screens */
+        }
+
+        /* SVG Specific Styles */
+        .node-rect {
+            fill: #222;
+            stroke: #444;
+            stroke-width: 2px;
+            transition: all 0.3s ease;
+        }
+        
+        .node-group:hover .node-rect {
+            stroke: var(--neon-color);
+            fill: #2a2a2a;
+            filter: drop-shadow(0 0 5px var(--neon-color));
+        }
+
+        .node-text {
+            fill: #fff;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 14px;
+            font-weight: bold;
+            pointer-events: none;
+        }
+
+        .node-subtext {
+            fill: #aaa;
+            font-family: 'Roboto', sans-serif;
+            font-size: 11px;
+            pointer-events: none;
+        }
+
+        /* Flow Lines */
+        .flow-line {
+            fill: none;
+            stroke-width: 2px;
+            stroke-linecap: round;
+            stroke-dasharray: 10;
+            animation: dash 30s linear infinite;
+        }
+
+        .flow-data { stroke: var(--neon-color); }
+        .flow-event { stroke: var(--event-color); }
+        .flow-dom { stroke: var(--dom-color); }
+
+        @keyframes dash {
+            to {
+                stroke-dashoffset: -1000;
+            }
+        }
+
+        /* Highlight specific nodes */
+        .node-external .node-rect { stroke: #ff4444; stroke-dasharray: 5,5; }
+        .node-dom .node-rect { stroke: var(--dom-color); }
+        .node-event .node-rect { stroke: var(--event-color); }
+
+    </style>
+</head>
+<body>
+
+    <h1>Banana Store Architecture</h1>
+
+    <div class="legend">
+        <div class="legend-item"><span class="dot" style="background: var(--neon-color)"></span> 資料流 (Data Flow)</div>
+        <div class="legend-item"><span class="dot" style="background: var(--event-color)"></span> 事件流 (Event Trigger)</div>
+        <div class="legend-item"><span class="dot" style="background: var(--dom-color)"></span> DOM 更新 (Render)</div>
+        <div class="legend-item"><span class="dot" style="border: 1px dashed #ff4444; background: transparent"></span> 外部資源 (External)</div>
+    </div>
+
+    <div class="svg-container">
+        <svg viewBox="0 0 1000 650" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+                <!-- Markers for arrowheads -->
+                <marker id="arrow-data" markerWidth="10" markerHeight="10" refX="10" refY="3" orient="auto">
+                    <path d="M0,0 L0,6 L9,3 z" fill="#00f3ff" />
+                </marker>
+                <marker id="arrow-event" markerWidth="10" markerHeight="10" refX="10" refY="3" orient="auto">
+                    <path d="M0,0 L0,6 L9,3 z" fill="#ffd700" />
+                </marker>
+                <marker id="arrow-dom" markerWidth="10" markerHeight="10" refX="10" refY="3" orient="auto">
+                    <path d="M0,0 L0,6 L9,3 z" fill="#bd00ff" />
+                </marker>
+            </defs>
+
+            <!-- ================= LINKS (Connections) ================= -->
+            
+            <!-- 1. External to Parse -->
+            <path d="M120,80 L250,80" class="flow-line flow-data" marker-end="url(#arrow-data)">
+                <title>Fetch CSV via HTTPS</title>
+            </path>
+            
+            <!-- 2. PapaParse to Init -->
+            <path d="M400,80 L500,80" class="flow-line flow-data" marker-end="url(#arrow-data)">
+                <title>Parsed JSON Result</title>
+            </path>
+
+            <!-- 3. Init to State -->
+            <path d="M650,80 C750,80 750,150 750,200" class="flow-line flow-data" marker-end="url(#arrow-data)">
+                <title>Save to Global Variable</title>
+            </path>
+
+            <!-- 4. Init to Initial Render -->
+            <path d="M575,110 L575,380" class="flow-line flow-data" marker-end="url(#arrow-data)">
+                <title>Initial Render Call</title>
+            </path>
+
+            <!-- 5. Init to Setup Buttons -->
+            <path d="M575,110 C575,150 250,150 250,200" class="flow-line flow-data" marker-end="url(#arrow-data)">
+                <title>Bind Click Events</title>
+            </path>
+
+            <!-- 6. DOM Button to Logic -->
+            <path d="M250,260 L250,330" class="flow-line flow-event" marker-end="url(#arrow-event)">
+                <title>User Clicks Filter Button</title>
+            </path>
+
+            <!-- 7. Setup Logic to Update State -->
+            <path d="M350,360 L450,360" class="flow-line flow-event" marker-end="url(#arrow-event)">
+                <title>Update currentFilter</title>
+            </path>
+
+            <!-- 8. State (allData) to Filter Logic -->
+            <path d="M750,260 C750,300 650,360 600,360" class="flow-line flow-data" marker-end="url(#arrow-data)">
+                <title>Read allData for filtering</title>
+            </path>
+
+            <!-- 9. Filter Logic to Render -->
+            <path d="M525,420 L525,480" class="flow-line flow-data" marker-end="url(#arrow-data)">
+                <title>Pass filteredData</title>
+            </path>
+
+            <!-- 10. Render to DOM -->
+            <path d="M650,510 L780,510" class="flow-line flow-dom" marker-end="url(#arrow-dom)">
+                <title>Update app.innerHTML</title>
+            </path>
+
+
+            <!-- ================= NODES ================= -->
+
+            <!-- External: Google Sheet -->
+            <g class="node-group node-external" transform="translate(20, 50)">
+                <rect width="100" height="60" rx="5" class="node-rect" />
+                <text x="50" y="25" text-anchor="middle" class="node-text">Google Sheet</text>
+                <text x="50" y="45" text-anchor="middle" class="node-subtext">CSV_URL</text>
+            </g>
+
+            <!-- Lib: PapaParse -->
+            <g class="node-group" transform="translate(250, 50)">
+                <rect width="150" height="60" rx="5" class="node-rect" />
+                <text x="75" y="25" text-anchor="middle" class="node-text">Papa.parse()</text>
+                <text x="75" y="45" text-anchor="middle" class="node-subtext">Library / Async</text>
+            </g>
+
+            <!-- Function: Init -->
+            <g class="node-group" transform="translate(500, 50)">
+                <rect width="150" height="60" rx="15" class="node-rect" />
+                <text x="75" y="25" text-anchor="middle" class="node-text">init()</text>
+                <text x="75" y="45" text-anchor="middle" class="node-subtext">Application Entry</text>
+            </g>
+
+            <!-- DOM: Filter Buttons -->
+            <g class="node-group node-dom" transform="translate(175, 200)">
+                <rect width="150" height="60" rx="5" class="node-rect" />
+                <text x="75" y="25" text-anchor="middle" class="node-text">DOM: Buttons</text>
+                <text x="75" y="45" text-anchor="middle" class="node-subtext">.filter-btn (HTML)</text>
+            </g>
+
+            <!-- Function: Setup Filter Buttons (Logic) -->
+            <g class="node-group" transform="translate(175, 330)">
+                <rect width="175" height="60" rx="15" class="node-rect" />
+                <text x="87.5" y="25" text-anchor="middle" class="node-text">Event Listener</text>
+                <text x="87.5" y="45" text-anchor="middle" class="node-subtext">click -> update class</text>
+            </g>
+
+            <!-- State: allData -->
+            <g class="node-group" transform="translate(675, 200)">
+                <rect width="150" height="60" rx="0" class="node-rect" style="stroke-dasharray: 2,2"/>
+                <text x="75" y="25" text-anchor="middle" class="node-text">Global State</text>
+                <text x="75" y="45" text-anchor="middle" class="node-subtext">let allData = []</text>
+            </g>
+
+            <!-- Function: filterAndRender -->
+            <g class="node-group" transform="translate(450, 330)">
+                <rect width="175" height="90" rx="15" class="node-rect" />
+                <text x="87.5" y="30" text-anchor="middle" class="node-text">filterAndRender()</text>
+                <text x="87.5" y="50" text-anchor="middle" class="node-subtext">Check currentFilter</text>
+                <text x="87.5" y="70" text-anchor="middle" class="node-subtext">Filter Logic (< > 10k)</text>
+            </g>
+
+            <!-- Function: renderCards -->
+            <g class="node-group" transform="translate(450, 480)">
+                <rect width="200" height="60" rx="15" class="node-rect" />
+                <text x="100" y="25" text-anchor="middle" class="node-text">renderCards(data)</text>
+                <text x="100" y="45" text-anchor="middle" class="node-subtext">Loop -> Create HTML Strings</text>
+            </g>
+
+            <!-- DOM: App Output -->
+            <g class="node-group node-dom" transform="translate(780, 480)">
+                <rect width="150" height="60" rx="5" class="node-rect" />
+                <text x="75" y="25" text-anchor="middle" class="node-text">DOM: #app</text>
+                <text x="75" y="45" text-anchor="middle" class="node-subtext">Grid Container</text>
+            </g>
+
+            <!-- Label for Loop -->
+            <text x="360" y="280" fill="#666" font-size="12" font-style="italic">User Interaction Loop</text>
+
+        </svg>
+    </div>
+
+    <p style="color: #666; margin-top: 20px; font-size: 0.9rem;">
+        說明：<br>
+        1. 程式從 <strong>Init()</strong> 開始，透過 <strong>Papa.parse</strong> 抓取外部 CSV。<br>
+        2. 資料回傳後存入 <strong>Global State (allData)</strong> 並進行初次渲染。<br>
+        3. 同時綁定 <strong>DOM Buttons</strong> 事件。<br>
+        4. 當使用者點擊按鈕，觸發篩選邏輯，從 Global State 拿資料過濾後，再次呼叫 <strong>renderCards</strong> 更新畫面。
+    </p>
+
+</body>
+</html>
